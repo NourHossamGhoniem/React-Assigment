@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+/* Dark mode is controlled by a "dark" class on <html> (set in App.jsx) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* "Amber Twilight" palette */
+@theme {
+  --color-primary: #e39a4b; /* amber  - highlights, tags, progress */
+  --color-secondary: #b8543f; /* rust   - main buttons, warnings */
+  --color-accent: #3d2545; /* plum   - text, headers, dark surfaces */
+  --color-cream: #f8ebd9; /* neutral - page background */
+  --color-muted: #6b4f63; /* darker plum for secondary text (AA contrast) */
+  --color-night: #24162a; /* dark-mode page background */
+  --color-plum: #4e3358; /* dark-mode card background */
+}
+
+body {
+  @apply bg-cream text-accent dark:bg-night dark:text-cream;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
