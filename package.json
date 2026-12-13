@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write .",
-    "audit:a11y": "node scripts/a11yAudit.js"
+    "audit:a11y": "node scripts/a11yAudit.js",
+    "perf": "node scripts/perfTrace.js"
   },
   "msw": {
     "workerDirectory": [
