@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Board - light theme",
+    "passes": 40,
+    "violations": []
+  },
+  {
+    "name": "Activity detail modal (lazy loaded)",
+    "passes": 43,
+    "violations": []
+  },
+  {
+    "name": "Board - dark theme",
+    "passes": 40,
+    "violations": []
+  },
+  {
+    "name": "Board with 520 activities (virtualized)",
+    "passes": 41,
+    "violations": []
+  }
+]

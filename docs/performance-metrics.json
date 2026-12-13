@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-13T00:08:35.220Z",
+  "activitiesInData": 520,
+  "cardsInDom": 88,
+  "domNodes": 1122,
+  "interactionTimesMs": {
+    "Type 1 character in search (m)": 24.4,
+    "Type full query \"museum\"": 23.5,
+    "Clear search": 18.3,
+    "Toggle \"Food\" tag filter": 130,
+    "Toggle \"Food\" tag filter off": 50.2,
+    "Drag & drop a card to another day": 54.3
+  }
+}
