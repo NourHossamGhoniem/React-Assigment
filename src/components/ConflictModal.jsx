@@ -1,5 +1,3 @@
-// Shown when the server answers 409 Conflict: compares my version with the
-// server version field by field. Loaded lazily (React.lazy) by App.
 import { useId, useRef } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { formatDuration, formatMoney } from '../utils/helpers.js';
@@ -13,11 +11,13 @@ const FIELDS = [
   ['tags', 'Tags'],
 ];
 
+// Compares the local and server versions of an activity after a 409 conflict.
 export default function ConflictModal({ conflicts, days, currency, onResolve }) {
   const dialogRef = useRef(null);
   const headingId = useId();
   useFocusTrap(dialogRef, () => onResolve('dismiss'));
 
+  // Formats a field value for display.
   function show(field, value) {
     if (field === 'duration') return formatDuration(value);
     if (field === 'cost') return formatMoney(value, currency);

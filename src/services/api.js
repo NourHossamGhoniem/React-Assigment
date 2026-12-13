@@ -1,16 +1,14 @@
-// fetch() wrapper for the (mocked) backend. Every change in the app is sent
-// as a list of "changes": [{ kind: 'activity'|'day'|'trip', op: 'upsert'|'delete', id, data }]
-
+// Error with the HTTP status of a failed request.
 export class ApiError extends Error {
   constructor(status, body) {
     super(`Request failed with status ${status}`);
-    this.status = status; // 500, 409, ... or 0 when offline
+    this.status = status;
     this.body = body;
   }
 }
 
+// Sends a request and throws an ApiError when it fails.
 async function request(method, url, body) {
-  // The browser tells us when there is no network: don't even try.
   if (!navigator.onLine) throw new ApiError(0, null);
 
   let response;
@@ -21,7 +19,7 @@ async function request(method, url, body) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, null); // network failure = treat as offline
+    throw new ApiError(0, null);
   }
 
   const data = await response.json().catch(() => null);
@@ -29,7 +27,7 @@ async function request(method, url, body) {
   return data;
 }
 
-// force = true skips the server conflict check ("Keep My Version").
+// Sends a list of changes to the server.
 export function pushChanges(changes, force = false) {
   return request('POST', '/api/changes', { changes, force });
 }

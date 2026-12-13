@@ -1,7 +1,6 @@
-// Generates demo data: a default small trip, and a big 500+ activity trip
-// (used by the "Seed 520 activities" button in the Toolbar to test performance).
 import { newId, now } from './helpers.js';
 
+// Creates a new day column.
 function makeDay(title, isBacklog = false) {
   return {
     id: newId(),
@@ -14,6 +13,7 @@ function makeDay(title, isBacklog = false) {
   };
 }
 
+// Creates a new activity.
 function makeActivity(dayId, title, notes, duration, cost, tags) {
   return {
     id: newId(),
@@ -28,6 +28,7 @@ function makeActivity(dayId, title, notes, duration, cost, tags) {
   };
 }
 
+// Builds a trip from days and activities.
 function buildTrip(name, budget, days, activities) {
   for (const a of activities) {
     days.find((d) => d.id === a.dayId).activityIds.push(a.id);
@@ -39,7 +40,7 @@ function buildTrip(name, budget, days, activities) {
   };
 }
 
-// Small starter trip shown on first launch.
+// Creates the small starter trip.
 export function createDefaultTrip() {
   const ideas = makeDay('Unscheduled Ideas', true);
   const day1 = makeDay('Day 1: Arrival');
@@ -55,7 +56,6 @@ export function createDefaultTrip() {
   return buildTrip('Cairo Getaway', 15000, [ideas, day1, day2], activities);
 }
 
-// Realistic building blocks for random activities.
 const SAMPLES = [
   ['Transit', 'Metro ride to', 20, 15],
   ['Transit', 'Uber to', 30, 120],
@@ -84,9 +84,7 @@ const PLACES = [
   'Hurghada',
 ];
 
-// 520 activities over 1 ideas column + 10 days (every column has > 30 cards, so
-// every column is virtualized). Uses a fixed formula instead of Math.random so the
-// dataset is identical every time (easier to compare profiler runs).
+// Creates a large demo trip with 520 activities.
 export function createLargeTrip(count = 520) {
   const days = [makeDay('Unscheduled Ideas', true)];
   for (let i = 1; i <= 10; i += 1) days.push(makeDay(`Day ${i}: ${PLACES[i - 1]}`));

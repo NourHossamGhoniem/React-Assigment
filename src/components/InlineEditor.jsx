@@ -1,7 +1,6 @@
-// Click a text to turn it into an input. Enter / blur = save, Escape = cancel.
-// Used to rename day columns, the trip name and the budget.
 import { useEffect, useId, useRef, useState } from 'react';
 
+// Shows a text that turns into an input when clicked.
 export default function InlineEditor({
   value,
   label,
@@ -20,19 +19,20 @@ export default function InlineEditor({
   const inputId = useId();
   const errorId = useId();
 
-  // Move focus into the input when editing starts, and back to the button after.
   useEffect(() => {
     if (editing) inputRef.current.focus();
     else if (wasEditing.current) buttonRef.current.focus();
     wasEditing.current = editing;
   }, [editing]);
 
+  // Switches to edit mode.
   function startEditing() {
     setDraft(String(value));
     setError('');
     setEditing(true);
   }
 
+  // Validates and saves the new value.
   function save() {
     const message = validate ? validate(draft) : '';
     if (message) {
@@ -44,6 +44,7 @@ export default function InlineEditor({
     if (newValue !== value) onSave(newValue);
   }
 
+  // Saves on Enter and cancels on Escape.
   function handleKeyDown(event) {
     if (event.key === 'Enter') save();
     if (event.key === 'Escape') {

@@ -1,19 +1,18 @@
-// One day column: header with rollups, drop zone for drag & drop, and the
-// list of cards (virtualized when it has more than 30 cards).
 import { memo, useState } from 'react';
 import ActivityCard, { CARD_HEIGHT } from './ActivityCard.jsx';
 import InlineEditor from './InlineEditor.jsx';
 import { OVERPACKED_MINUTES, formatDuration, formatMoney } from '../utils/helpers.js';
 import { validateDayTitle } from '../utils/validators.js';
 
-const VIRTUALIZE_AFTER = 30; // cards
-const LIST_HEIGHT = 560; // px, height of the scrollable list
-const OVERSCAN = 3; // extra cards rendered above/below the visible area
+const VIRTUALIZE_AFTER = 30;
+const LIST_HEIGHT = 560;
+const OVERSCAN = 3;
 
+// Renders one day column with its totals and activity cards.
 function DayColumn({
   day,
-  activities, // visible (filtered) activities of this day
-  totalMinutes, // rollups use ALL activities of the day, not only the filtered ones
+  activities,
+  totalMinutes,
   totalCost,
   totalCount,
   currency,
@@ -27,22 +26,23 @@ function DayColumn({
   onMove,
   onKeyboardMove,
 }) {
-  const [isOver, setIsOver] = useState(false); // highlight while dragging over
-  const [overCardId, setOverCardId] = useState(null); // card we would drop before
-  const [scrollTop, setScrollTop] = useState(0); // for virtualization
+  const [isOver, setIsOver] = useState(false);
+  const [overCardId, setOverCardId] = useState(null);
+  const [scrollTop, setScrollTop] = useState(0);
 
   const overpacked = totalMinutes > OVERPACKED_MINUTES;
   const virtualized = activities.length > VIRTUALIZE_AFTER;
 
-  // --- Drag & drop (HTML5 API) ---
+  // Highlights the column and the card under the dragged card.
   function handleDragOver(event) {
-    event.preventDefault(); // required, otherwise "drop" never fires
+    event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
     setIsOver(true);
     const card = event.target.closest('[data-activity-id]');
     setOverCardId(card ? card.dataset.activityId : null);
   }
 
+  // Removes the highlight when the drag leaves the column.
   function handleDragLeave(event) {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setIsOver(false);
@@ -50,6 +50,7 @@ function DayColumn({
     }
   }
 
+  // Moves the dropped card into this column.
   function handleDrop(event) {
     event.preventDefault();
     const id = event.dataTransfer.getData('text/plain');
@@ -59,7 +60,6 @@ function DayColumn({
     setOverCardId(null);
   }
 
-  // --- Custom windowing: only render the cards that are visible ---
   let start = 0;
   let end = activities.length;
   if (virtualized) {
@@ -73,7 +73,6 @@ function DayColumn({
 
   return (
     <section aria-label={day.title} className="w-80 shrink-0">
-      {/* Drop zone (mouse only, keyboard users use Alt + Arrow keys) */}
       <div
         role="presentation"
         onDragOver={handleDragOver}

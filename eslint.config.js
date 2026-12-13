@@ -10,7 +10,6 @@ export default [
   js.configs.recommended,
   react.configs.flat.recommended,
   react.configs.flat['jsx-runtime'],
-  // "strict" mode of jsx-a11y: every accessibility rule is an error
   jsxA11y.flatConfigs.strict,
   {
     files: ['**/*.{js,jsx}'],
@@ -31,6 +30,5 @@ export default [
       'no-console': ['error', { allow: ['warn', 'error'] }],
     },
   },
-  // Must be last: turns off ESLint rules that conflict with Prettier formatting
   prettier,
 ];

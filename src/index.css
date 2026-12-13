@@ -1,17 +1,15 @@
 @import 'tailwindcss';
 
-/* Dark mode is controlled by a "dark" class on <html> (set in App.jsx) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* "Amber Twilight" palette */
 @theme {
-  --color-primary: #e39a4b; /* amber  - highlights, tags, progress */
-  --color-secondary: #b8543f; /* rust   - main buttons, warnings */
-  --color-accent: #3d2545; /* plum   - text, headers, dark surfaces */
-  --color-cream: #f8ebd9; /* neutral - page background */
-  --color-muted: #6b4f63; /* darker plum for secondary text (AA contrast) */
-  --color-night: #24162a; /* dark-mode page background */
-  --color-plum: #4e3358; /* dark-mode card background */
+  --color-primary: #e39a4b;
+  --color-secondary: #b8543f;
+  --color-accent: #3d2545;
+  --color-cream: #f8ebd9;
+  --color-muted: #6b4f63;
+  --color-night: #24162a;
+  --color-plum: #4e3358;
 }
 
 body {
@@ -19,14 +17,12 @@ body {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Visible keyboard focus on every background (amber ring + plum inner ring) */
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-accent);
 }
 
-/* Reusable button / input styles (all pairs pass WCAG AA contrast) */
 @layer components {
   .btn-primary {
     @apply rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-accent hover:brightness-95 disabled:opacity-50;

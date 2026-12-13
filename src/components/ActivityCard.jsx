@@ -1,9 +1,7 @@
-// One activity in a day column. Wrapped in React.memo: it only re-renders when
-// its own props change (its activity object, currency, position...).
 import { memo } from 'react';
 import { formatDuration, formatMoney } from '../utils/helpers.js';
 
-export const CARD_HEIGHT = 112; // fixed height (px) incl. gap - needed for virtualization
+export const CARD_HEIGHT = 112;
 
 const KEY_TO_DIRECTION = {
   ArrowUp: 'up',
@@ -12,10 +10,11 @@ const KEY_TO_DIRECTION = {
   ArrowRight: 'right',
 };
 
+// Renders one activity card.
 function ActivityCard({
   activity,
   currency,
-  top, // number when the list is virtualized, otherwise null
+  top,
   position,
   total,
   isDropTarget,
@@ -24,13 +23,13 @@ function ActivityCard({
   onDelete,
   onKeyboardMove,
 }) {
-  // HTML5 drag & drop: remember which card is being dragged.
+  // Stores the dragged card id when a drag starts.
   function handleDragStart(event) {
     event.dataTransfer.setData('text/plain', activity.id);
     event.dataTransfer.effectAllowed = 'move';
   }
 
-  // Keyboard alternative to dragging: Alt + Arrow keys.
+  // Moves the card with Alt + Arrow keys.
   function handleKeyDown(event) {
     const direction = KEY_TO_DIRECTION[event.key];
     if (event.altKey && direction) {
@@ -52,8 +51,6 @@ function ActivityCard({
       style={style}
       className="px-1 pb-2"
     >
-      {/* Mouse drag handle. role="presentation": dragging is a mouse-only
-          enhancement, keyboard users move cards with Alt + Arrow keys. */}
       <div
         role="presentation"
         draggable="true"

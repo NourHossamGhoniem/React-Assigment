@@ -1,7 +1,3 @@
-// Accessibility audit with axe-core in a real (headless) Chrome.
-// Usage:  npm run build && npm run preview   (in one terminal)
-//         npm run audit:a11y                  (in another terminal)
-// Writes docs/axe-report.md and docs/axe-report.json.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
@@ -16,6 +12,7 @@ const browser = await puppeteer.launch({ executablePath: CHROME, headless: true 
 const page = await browser.newPage();
 await page.setViewport({ width: 1400, height: 900 });
 
+// Runs axe-core on the current page and returns the results.
 async function runAxe(name) {
   await page.evaluate(axeSource);
   const result = await page.evaluate(() =>
@@ -30,6 +27,7 @@ async function runAxe(name) {
   return { name, passes: result.passes.length, violations };
 }
 
+// Clicks a button by its text.
 const clickButton = (text) =>
   page.evaluate((t) => {
     [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t).click();
@@ -59,7 +57,6 @@ reports.push(await runAxe('Board with 520 activities (virtualized)'));
 
 await browser.close();
 
-// ----- write the report -----
 const serious = reports.flatMap((r) =>
   r.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious'),
 );

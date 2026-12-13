@@ -1,4 +1,3 @@
-// Small notifications in the bottom-right corner (errors, sync results...).
 import { useEffect } from 'react';
 import { useTrip } from '../context/TripProvider.jsx';
 
@@ -8,8 +7,8 @@ const STYLES = {
   error: 'bg-secondary text-white',
 };
 
+// Shows one notification and hides it after 5 seconds.
 function ToastItem({ toast, onDismiss }) {
-  // Auto-hide after 5 seconds; the cleanup cancels the timer if dismissed earlier.
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), 5000);
     return () => clearTimeout(timer);
@@ -33,6 +32,7 @@ function ToastItem({ toast, onDismiss }) {
   );
 }
 
+// Shows the list of notifications.
 export default function Toast() {
   const { toasts, dismissToast } = useTrip();
   return (

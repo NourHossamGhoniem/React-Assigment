@@ -1,8 +1,3 @@
-// Performance check with the 520-activity dataset, in a real headless Chrome.
-// Usage:  npm run build && npm run preview     (in one terminal)
-//         npm run perf                          (in another terminal)
-// Writes docs/performance-trace.json (open it in Chrome DevTools > Performance > "Load profile"),
-// docs/performance-metrics.json and docs/screenshots/board-520.png
 import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
@@ -18,7 +13,7 @@ await page.evaluate(() => localStorage.clear());
 await page.goto(URL);
 await page.waitForSelector('[data-card-main]');
 
-// Seed 520 activities through the UI
+// Clicks a button by its text.
 const clickButton = (text) =>
   page.evaluate((t) => {
     [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t).click();
@@ -30,7 +25,7 @@ await page.waitForFunction(
 );
 await new Promise((r) => setTimeout(r, 500));
 
-// Time from an action until the browser has painted the result (two animation frames).
+// Measures the time from an action until the result is painted.
 const timeIt = (action) =>
   page.evaluate(async (code) => {
     const start = performance.now();
@@ -39,6 +34,7 @@ const timeIt = (action) =>
     return Math.round((performance.now() - start) * 10) / 10;
   }, action);
 
+// Returns code that types text into the search box.
 const typeInSearch = (text) => `
   const input = document.getElementById('search');
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;

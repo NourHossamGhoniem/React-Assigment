@@ -1,12 +1,10 @@
-// Keeps keyboard focus inside a modal: Tab / Shift+Tab loop inside it,
-// Escape closes it, and focus goes back to where it was when it closes.
 import { useEffect, useRef } from 'react';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Keeps focus inside a modal and closes it with Escape.
 export function useFocusTrap(containerRef, onClose) {
-  // Keep the latest onClose in a ref so the effect below runs only once.
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -15,10 +13,12 @@ export function useFocusTrap(containerRef, onClose) {
   useEffect(() => {
     const container = containerRef.current;
     const previouslyFocused = document.activeElement;
+    // Returns all focusable elements in the modal.
     const getItems = () => Array.from(container.querySelectorAll(FOCUSABLE));
 
-    (getItems()[0] ?? container).focus(); // focus the first button/input
+    (getItems()[0] ?? container).focus();
 
+    // Closes on Escape and loops Tab inside the modal.
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         event.preventDefault();

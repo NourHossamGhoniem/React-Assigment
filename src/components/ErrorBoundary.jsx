@@ -1,8 +1,7 @@
-// Catches errors thrown while rendering its children and shows a recovery screen
-// instead of a blank page. Error boundaries must be class components in React.
 import { Component } from 'react';
 import { clearTripData } from '../services/storage.js';
 
+// Catches render errors and shows a recovery screen.
 export default class ErrorBoundary extends Component {
   state = { error: null };
 

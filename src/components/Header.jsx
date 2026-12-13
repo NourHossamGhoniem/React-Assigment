@@ -1,15 +1,14 @@
-// Top bar: trip name, budget vs spend, activity count, sync status and preferences.
 import { useMemo } from 'react';
 import InlineEditor from './InlineEditor.jsx';
 import { useTrip } from '../context/TripProvider.jsx';
 import { CURRENCIES, formatMoney, tripTotals } from '../utils/helpers.js';
 import { validateBudget } from '../utils/validators.js';
 
+// Shows the trip name, budget, totals, sync status and preferences.
 export default function Header({ theme, onToggleTheme, currency, onCurrencyChange }) {
   const { present, hydrated, actions, isOnline, pendingCount, syncing, flush } = useTrip();
   const { trip } = present;
 
-  // Derived data: recalculated only when the itinerary changes.
   const totals = useMemo(() => tripTotals(present), [present]);
   const percent = trip.budget > 0 ? Math.min(100, (totals.cost / trip.budget) * 100) : 0;
   const overBudget = totals.cost > trip.budget;
@@ -61,7 +60,6 @@ export default function Header({ theme, onToggleTheme, currency, onCurrencyChang
                 style={{ width: `${percent}%` }}
               />
             </div>
-            {/* aria-live: screen readers announce the warning when it appears */}
             <p aria-live="assertive" className="mt-1 text-sm font-semibold text-primary">
               {overBudget && `⚠ Over budget by ${formatMoney(totals.cost - trip.budget, currency)}`}
             </p>

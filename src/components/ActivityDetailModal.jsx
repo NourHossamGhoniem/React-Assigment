@@ -1,9 +1,9 @@
-// View / create / edit one activity. Loaded lazily (React.lazy) by ItineraryBoard.
 import { useEffect, useId, useRef, useState } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { TAGS, formatDuration, formatMoney } from '../utils/helpers.js';
 import { validateActivity } from '../utils/validators.js';
 
+// Converts an activity into form values.
 function toForm(activity, defaultDayId) {
   if (!activity) {
     return { title: '', notes: '', duration: '60', cost: '0', tags: [], dayId: defaultDayId };
@@ -18,6 +18,7 @@ function toForm(activity, defaultDayId) {
   };
 }
 
+// Shows, creates or edits an activity in a modal.
 export default function ActivityDetailModal({
   mode: initialMode,
   activity,
@@ -28,7 +29,6 @@ export default function ActivityDetailModal({
   onDelete,
   onClose,
 }) {
-  // Local (transient) UI state: it does not belong in the global store.
   const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState(() => toForm(activity, defaultDayId));
   const [errors, setErrors] = useState({});
@@ -38,18 +38,20 @@ export default function ActivityDetailModal({
   const id = useId();
   useFocusTrap(dialogRef, onClose);
 
-  // When switching to the form, put the cursor in the title field.
   useEffect(() => {
     if (mode !== 'view') titleInputRef.current?.focus();
   }, [mode]);
 
+  // Updates one form field.
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
 
+  // Adds or removes a tag in the form.
   function toggleTag(tag) {
     const tags = form.tags.includes(tag) ? form.tags.filter((t) => t !== tag) : [...form.tags, tag];
     setForm({ ...form, tags });
   }
 
+  // Validates the form and saves the activity.
   function handleSubmit(event) {
     event.preventDefault();
     const found = validateActivity(form);
@@ -67,14 +69,16 @@ export default function ActivityDetailModal({
 
   const heading =
     mode === 'create' ? 'New activity' : mode === 'edit' ? 'Edit activity' : activity.title;
+  // Returns the title of a day.
   const dayName = (dayId) => days.find((d) => d.id === dayId)?.title ?? 'Archived day';
 
-  // Props for an input + its error message (accessible error linking).
+  // Returns the id and aria props for a form field.
   const fieldProps = (field) => ({
     id: `${id}-${field}`,
     'aria-invalid': errors[field] ? 'true' : 'false',
     'aria-describedby': errors[field] ? `${id}-${field}-error` : undefined,
   });
+  // Renders the error message of a form field.
   const errorText = (field) =>
     errors[field] && (
       <p

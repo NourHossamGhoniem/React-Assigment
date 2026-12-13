@@ -1,21 +1,20 @@
-// Small pure helper functions: ids, time/money formatting, rollups and filters.
-
 export const TAGS = ['Transit', 'Food', 'Sightseeing', 'Hotel', 'Shopping', 'Activity'];
 
-export const OVERPACKED_MINUTES = 720; // 12 hours
+export const OVERPACKED_MINUTES = 720;
 
-// All costs are stored in Egyptian Pounds (L.E.) and converted only for display.
 export const CURRENCIES = {
   EGP: { label: 'L.E.', rate: 1 },
   USD: { label: 'USD', rate: 1 / 50 },
   EUR: { label: 'EUR', rate: 1 / 54 },
 };
 
-// crypto.randomUUID() returns a standard UUID v4 (built into every modern browser).
+// Creates a UUID v4.
 export const newId = () => crypto.randomUUID();
 
+// Returns the current time as an ISO string.
 export const now = () => new Date().toISOString();
 
+// Formats minutes as hours and minutes.
 export function formatDuration(minutes) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
@@ -23,6 +22,7 @@ export function formatDuration(minutes) {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
+// Formats an amount in the selected currency.
 export function formatMoney(amountInEgp, currency = 'EGP') {
   const { label, rate } = CURRENCIES[currency];
   const value = (amountInEgp * rate).toLocaleString('en-US', {
@@ -34,7 +34,7 @@ export function formatMoney(amountInEgp, currency = 'EGP') {
   return `${value} ${label}`;
 }
 
-// Rollup for one day column: total minutes and total cost.
+// Sums the duration and cost of a list of activities.
 export function sumActivities(activities) {
   return activities.reduce(
     (total, a) => ({ minutes: total.minutes + a.duration, cost: total.cost + a.cost }),
@@ -42,7 +42,7 @@ export function sumActivities(activities) {
   );
 }
 
-// Rollup for the whole trip: only active (not archived) and scheduled (not "ideas") days.
+// Sums the cost and count of all scheduled activities in the trip.
 export function tripTotals(present) {
   let cost = 0;
   let count = 0;
@@ -56,7 +56,7 @@ export function tripTotals(present) {
   return { cost, count };
 }
 
-// Does this activity match the search text and the selected tags?
+// Checks if an activity matches the search text and selected tags.
 export function matchesFilters(activity, query, tags) {
   const q = query.trim().toLowerCase();
   const textOk =
@@ -67,12 +67,13 @@ export function matchesFilters(activity, query, tags) {
   return textOk && tagsOk;
 }
 
-// Read filters from the URL, e.g. ?q=museum&tag=Food&tag=Transit
+// Reads the search text and tags from the URL.
 export function readFiltersFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return { q: params.get('q') ?? '', tags: params.getAll('tag') };
 }
 
+// Writes the search text and tags to the URL.
 export function writeFiltersToUrl({ q, tags }) {
   const params = new URLSearchParams();
   if (q) params.set('q', q);
@@ -84,13 +85,13 @@ export function writeFiltersToUrl({ q, tags }) {
   }
 }
 
-// Return the old array if it holds exactly the same items (keeps React.memo effective).
+// Returns the old array if it has the same items as the new one.
 export function reuseIfSame(oldArray, newArray) {
   if (!oldArray || oldArray.length !== newArray.length) return newArray;
   return oldArray.every((item, i) => item === newArray[i]) ? oldArray : newArray;
 }
 
-// Compare two versions of the itinerary and list what changed (sent to the server).
+// Lists the changes between two versions of the itinerary.
 export function diffChanges(before, after) {
   const changes = [];
   if (before.trip !== after.trip) {
@@ -116,7 +117,7 @@ export function diffChanges(before, after) {
   return changes;
 }
 
-// Is the keyboard focus inside a text field? (shortcuts must be ignored there)
+// Checks if an element is a text field.
 export function isTypingTarget(element) {
   if (!element) return false;
   const tag = element.tagName;

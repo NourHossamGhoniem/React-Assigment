@@ -1,7 +1,7 @@
-// Asks "are you sure?" before destructive actions (delete, archive, replace data).
 import { useId, useRef } from 'react';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
+// Asks the user to confirm a destructive action.
 export default function ConfirmDialog({
   title,
   message,
@@ -12,7 +12,7 @@ export default function ConfirmDialog({
   const dialogRef = useRef(null);
   const titleId = useId();
   const messageId = useId();
-  useFocusTrap(dialogRef, onCancel); // first focus = "Cancel" (the safe choice)
+  useFocusTrap(dialogRef, onCancel);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">

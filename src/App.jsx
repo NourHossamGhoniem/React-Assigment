@@ -1,4 +1,3 @@
-// App shell: UI preferences (theme, currency), URL-synced filters and layout.
 import { Suspense, lazy, useEffect, useState } from 'react';
 import Header from './components/Header.jsx';
 import Toolbar from './components/Toolbar.jsx';
@@ -11,16 +10,14 @@ import { readFiltersFromUrl, writeFiltersToUrl } from './utils/helpers.js';
 
 const ConflictModal = lazy(() => import('./components/ConflictModal.jsx'));
 
+// Renders the app layout and manages theme, currency and URL filters.
 export default function App() {
   const { present, conflict, resolveConflict, announcement } = useTrip();
 
-  // UI preferences: local state (not trip data), remembered in localStorage.
   const [theme, setTheme] = useState(() => loadPrefs().theme ?? 'light');
   const [currency, setCurrency] = useState(() => loadPrefs().currency ?? 'EGP');
-  // Filters start from the URL, so a shared/refreshed link keeps the same view.
   const [filters, setFilters] = useState(readFiltersFromUrl);
 
-  // Apply the theme class on <html> (Tailwind "dark:" styles depend on it).
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     return () => document.documentElement.classList.remove('dark');
@@ -30,13 +27,12 @@ export default function App() {
     savePrefs({ theme, currency });
   }, [theme, currency]);
 
-  // State -> URL
   useEffect(() => {
     writeFiltersToUrl(filters);
   }, [filters]);
 
-  // URL -> State (browser back/forward buttons)
   useEffect(() => {
+    // Reads the filters from the URL when the user goes back or forward.
     const onPopState = () => setFilters(readFiltersFromUrl());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -59,7 +55,6 @@ export default function App() {
       <Toolbar filters={filters} onFiltersChange={setFilters} />
 
       <main id="workspace">
-        {/* Screen-reader announcements (moves, filters, undo...) */}
         <div aria-live="polite" className="sr-only">
           {announcement}
         </div>

@@ -1,11 +1,9 @@
-// Mock Service Worker request handlers = our fake backend server.
-// The server keeps its own copy of the data in memory.
 import { http, HttpResponse, delay } from 'msw';
-import { serverSettings } from './settings.js'; // changed from the Toolbar "Server" dropdown
+import { serverSettings } from './settings.js';
 
 const db = { trip: new Map(), day: new Map(), activity: new Map() };
 
-// Pretend that someone else edited this activity on another device.
+// Creates a changed server copy of an activity.
 function makeServerCopy(local) {
   return {
     ...local,
@@ -17,6 +15,7 @@ function makeServerCopy(local) {
   };
 }
 
+// Saves one change in the server memory using Last-Write-Wins.
 function applyChange(change, force) {
   const table = db[change.kind];
   if (change.op === 'delete') {
@@ -25,7 +24,6 @@ function applyChange(change, force) {
   }
   const stored = table.get(change.id);
   const incoming = change.data;
-  // Last-Write-Wins: the newest lastModifiedAt is kept (unless the user forced theirs).
   if (stored && !force && stored.lastModifiedAt > incoming.lastModifiedAt) {
     return { ...change, data: stored };
   }
@@ -38,7 +36,7 @@ function applyChange(change, force) {
 
 export const handlers = [
   http.post('/api/changes', async ({ request }) => {
-    await delay(serverSettings.latency); // simulate a slow network
+    await delay(serverSettings.latency);
 
     if (serverSettings.mode === 'network') return HttpResponse.error();
     if (serverSettings.mode === '500') {

@@ -1,6 +1,4 @@
-// Form validation. Each function returns an object of { fieldName: errorMessage }.
-// An empty object means the data is valid.
-
+// Validates the activity form and returns the errors.
 export function validateActivity(form) {
   const errors = {};
   const duration = Number(form.duration);
@@ -24,12 +22,14 @@ export function validateActivity(form) {
   return errors;
 }
 
+// Validates a day name.
 export function validateDayTitle(title) {
   if (title.trim() === '') return 'Day name is required.';
   if (title.length > 40) return 'Day name must be 40 characters or less.';
   return '';
 }
 
+// Validates the trip budget.
 export function validateBudget(value) {
   const n = Number(value);
   if (value === '' || Number.isNaN(n) || n < 0) return 'Budget must be a number (0 or more).';

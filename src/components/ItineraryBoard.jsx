@@ -1,5 +1,3 @@
-// The main workspace: all day columns, the activity modal, confirm dialogs and
-// the global keyboard shortcuts.
 import {
   Suspense,
   lazy,
@@ -15,9 +13,9 @@ import ConfirmDialog from './ConfirmDialog.jsx';
 import { useTrip } from '../context/TripProvider.jsx';
 import { isTypingTarget, matchesFilters, reuseIfSame, sumActivities } from '../utils/helpers.js';
 
-// Code splitting: the modal's code is downloaded only the first time it opens.
 const ActivityDetailModal = lazy(() => import('./ActivityDetailModal.jsx'));
 
+// Shows a loading message while a modal is loading.
 export function ModalFallback({ text }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -28,6 +26,7 @@ export function ModalFallback({ text }) {
   );
 }
 
+// Shows placeholder columns while the trip is loading.
 function BoardSkeleton() {
   return (
     <div className="flex gap-4 p-4" aria-busy="true">
@@ -50,21 +49,21 @@ function BoardSkeleton() {
   );
 }
 
+// Renders all day columns, modals and keyboard shortcuts.
 export default function ItineraryBoard({ filters, onClearFilters, currency }) {
   const { present, hydrated, actions, announce } = useTrip();
-  const [modal, setModal] = useState(null); // { mode: 'view'|'edit'|'create', activityId?, dayId? }
-  const [confirm, setConfirm] = useState(null); // { type: 'delete'|'archive', id }
-  const [crash, setCrash] = useState(false); // to demo the ErrorBoundary
+  const [modal, setModal] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [crash, setCrash] = useState(false);
   const listCache = useRef({});
 
-  // Typing in the search box stays smooth: filtering uses a "deferred" copy of the query.
   const query = useDeferredValue(filters.q);
   const filtersActive = query.trim() !== '' || filters.tags.length > 0;
 
   const activeDays = useMemo(() => present.days.filter((d) => !d.archived), [present.days]);
   const archivedDays = useMemo(() => present.days.filter((d) => d.archived), [present.days]);
 
-  // Rollups (duration + cost) for each day, from ALL its activities.
+  // Calculates the duration and cost of each day.
   const totalsByDay = useMemo(() => {
     const totals = {};
     for (const day of activeDays) {
@@ -73,8 +72,7 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
     return totals;
   }, [activeDays, present.activities]);
 
-  // Filtered activities of each day. reuseIfSame keeps the old array when nothing
-  // changed in that day, so React.memo can skip re-rendering that column.
+  // Filters the activities of each day.
   const visibleByDay = useMemo(() => {
     const result = {};
     for (const day of activeDays) {
@@ -93,23 +91,27 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
   const visibleCount = activeDays.reduce((n, d) => n + visibleByDay[d.id].length, 0);
   const totalCount = activeDays.reduce((n, d) => n + d.activityIds.length, 0);
 
-  // Stable callbacks (same function every render) so memoized children don't re-render.
+  // Opens an activity in view mode.
   const openActivity = useCallback((id) => setModal({ mode: 'view', activityId: id }), []);
+  // Opens an activity in edit mode.
   const editActivity = useCallback((id) => setModal({ mode: 'edit', activityId: id }), []);
+  // Opens the form to add an activity to a day.
   const addActivity = useCallback((dayId) => setModal({ mode: 'create', dayId }), []);
+  // Asks to confirm deleting an activity.
   const requestDelete = useCallback((id) => setConfirm({ type: 'delete', id }), []);
+  // Asks to confirm archiving a day.
   const requestArchive = useCallback((id) => setConfirm({ type: 'archive', id }), []);
+  // Moves a card with the keyboard and keeps focus on it.
   const keyboardMove = useCallback(
     (id, direction) => {
       actions.moveByKeyboard(id, direction);
-      // keep focus on the moved card (it may now be in another column)
       requestAnimationFrame(() => document.querySelector(`[data-card-main="${id}"]`)?.focus());
     },
     [actions],
   );
 
-  // Global keyboard shortcuts: Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo, Ctrl/Cmd+N new activity.
   useEffect(() => {
+    // Handles the undo, redo and new activity shortcuts.
     function handleKeyDown(event) {
       const target = document.activeElement;
       if (isTypingTarget(target) || target?.closest('[aria-modal="true"]')) return;
@@ -124,7 +126,6 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
         actions.redo();
         announce('Redo');
       } else if ((mod || event.altKey) && key === 'n') {
-        // Alt+N is a fallback: some browsers reserve Ctrl+N for "new window".
         event.preventDefault();
         const firstDay = activeDays[0];
         if (firstDay) setModal({ mode: 'create', dayId: firstDay.id });
@@ -134,7 +135,6 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [actions, announce, activeDays]);
 
-  // Tell screen-reader users how many results the filters give.
   useEffect(() => {
     if (hydrated && filtersActive) announce(`Showing ${visibleCount} of ${totalCount} activities.`);
   }, [hydrated, filtersActive, visibleCount, totalCount, announce]);
@@ -142,6 +142,7 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
   if (crash) throw new Error('Simulated crash (testing the ErrorBoundary).');
   if (!hydrated) return <BoardSkeleton />;
 
+  // Adds or updates an activity from the modal.
   function handleSave(fields) {
     if (modal.mode === 'create') {
       actions.addActivity(fields);
@@ -153,6 +154,7 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
     setModal(null);
   }
 
+  // Deletes the activity or archives the day after confirmation.
   function handleConfirm() {
     if (confirm.type === 'delete') {
       announce(`Deleted "${present.activities[confirm.id].title}".`);
@@ -248,7 +250,7 @@ export default function ItineraryBoard({ filters, onClearFilters, currency }) {
             currency={currency}
             onSave={handleSave}
             onDelete={(id) => {
-              setModal(null); // close first so only one focus trap is active
+              setModal(null);
               requestDelete(id);
             }}
             onClose={() => setModal(null)}

@@ -1,5 +1,3 @@
-// Second bar: search, tag filters, add day, undo/redo, and developer tools
-// (server simulation + 500+ activity seeding).
 import { useState } from 'react';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import { useTrip } from '../context/TripProvider.jsx';
@@ -7,11 +5,13 @@ import { TAGS } from '../utils/helpers.js';
 import { createLargeTrip } from '../utils/seedData.js';
 import { serverSettings } from '../mocks/settings.js';
 
+// Shows search, tag filters, add day, undo/redo and developer tools.
 export default function Toolbar({ filters, onFiltersChange }) {
   const { present, actions, canUndo, canRedo, notify } = useTrip();
   const [serverMode, setServerMode] = useState(serverSettings.mode);
   const [confirmSeed, setConfirmSeed] = useState(false);
 
+  // Adds or removes a tag filter.
   function toggleTag(tag) {
     const tags = filters.tags.includes(tag)
       ? filters.tags.filter((t) => t !== tag)
@@ -19,11 +19,13 @@ export default function Toolbar({ filters, onFiltersChange }) {
     onFiltersChange({ ...filters, tags });
   }
 
+  // Changes the simulated server response.
   function changeServerMode(mode) {
-    setServerMode(mode); // local state for the <select>
-    serverSettings.mode = mode; // read by the MSW handlers
+    setServerMode(mode);
+    serverSettings.mode = mode;
   }
 
+  // Replaces the trip with 520 demo activities.
   function seed() {
     actions.resetData(createLargeTrip(520));
     setConfirmSeed(false);

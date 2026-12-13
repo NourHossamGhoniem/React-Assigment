@@ -1,23 +1,20 @@
-// The ONLY place where trip data is changed. The reducer is a pure function:
-// (oldState, action) => newState. It never mutates objects, it copies them.
-// Ids and timestamps are created BEFORE dispatching (in TripProvider), so the
-// reducer always gives the same result for the same action.
-
 const HISTORY_LIMIT = 50;
 
 export const initialState = {
-  hydrated: false, // false until data is loaded from localStorage
-  past: [], // undo stack (older itineraries)
+  hydrated: false,
+  past: [],
   present: { trip: { id: '', name: '', budget: 0 }, days: [], activities: {} },
-  future: [], // redo stack
-  pending: [], // offline queue of changes not yet sent to the server
+  future: [],
+  pending: [],
 };
 
-// Every edit bumps the version and the last-modified time (used for sync/conflicts).
+// Increases the version and updates the last-modified time.
 const touch = (entity, time) => ({ ...entity, version: entity.version + 1, lastModifiedAt: time });
 
+// Checks if two id lists are equal.
 const sameIds = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
 
+// Updates one day with new values.
 function updateDay(present, dayId, changes, time) {
   return {
     ...present,
@@ -25,9 +22,7 @@ function updateDay(present, dayId, changes, time) {
   };
 }
 
-// Move an activity to another day (or another position) - used by drag & drop,
-// keyboard moves, and by changing the "Day" field in the edit form.
-// beforeId = put it before that card; null = put it at the end.
+// Moves an activity before another card, or to the end of a day.
 function placeActivity(present, id, toDayId, beforeId, time) {
   const activity = present.activities[id];
   if (beforeId === id) return present;
@@ -46,7 +41,7 @@ function placeActivity(present, id, toDayId, beforeId, time) {
   return { ...present, days, activities: { ...present.activities, [id]: moved } };
 }
 
-// Changes to the itinerary itself (these can be undone / redone).
+// Applies itinerary edits (add, rename, archive, update, delete, move).
 function itineraryReducer(present, action) {
   switch (action.type) {
     case 'UPDATE_TRIP':
@@ -106,11 +101,11 @@ function itineraryReducer(present, action) {
   }
 }
 
-// Is the server copy newer than what we have locally?
+// Checks if the server copy is newer than the local one.
 const isNewer = (server, local) =>
   server.lastModifiedAt > local.lastModifiedAt || server.version > local.version;
 
-// Apply data returned by the server (after sync or after "Use Server Version").
+// Merges data returned by the server into the itinerary.
 function applyServerResults(present, results) {
   let next = present;
   for (const { kind, op, data } of results) {
@@ -125,7 +120,6 @@ function applyServerResults(present, results) {
     } else if (kind === 'day') {
       const local = next.days.find((d) => d.id === data.id);
       if (!local || !isNewer(data, local)) continue;
-      // keep our own card order, take the rest from the server
       const merged = { ...data, activityIds: local.activityIds };
       next = { ...next, days: next.days.map((d) => (d.id === data.id ? merged : d)) };
     } else if (kind === 'trip' && isNewer(data, next.trip)) {
@@ -135,8 +129,7 @@ function applyServerResults(present, results) {
   return next;
 }
 
-// Rollback after HTTP 500: put back ONLY the items the failed request changed,
-// taken from the snapshot made before the change. Other (newer) edits are kept.
+// Restores the items changed by a failed request from the snapshot.
 function revertChanges(present, snapshot, changes) {
   let { trip, days } = present;
   const activities = { ...present.activities };
@@ -145,7 +138,7 @@ function revertChanges(present, snapshot, changes) {
     if (change.kind === 'activity') {
       const old = snapshot.activities[change.id];
       if (old) activities[change.id] = old;
-      else delete activities[change.id]; // it was newly added -> remove it
+      else delete activities[change.id];
     }
     if (change.kind === 'day') {
       const old = snapshot.days.find((d) => d.id === change.id);
@@ -157,6 +150,7 @@ function revertChanges(present, snapshot, changes) {
   return { trip, days, activities };
 }
 
+// Returns the new state for an action.
 export function tripReducer(state, action) {
   switch (action.type) {
     case 'HYDRATE':
@@ -190,7 +184,6 @@ export function tripReducer(state, action) {
       };
     }
 
-    // Optimistic update failed (HTTP 500): undo exactly that change.
     case 'REVERT':
       return {
         ...state,
@@ -207,7 +200,6 @@ export function tripReducer(state, action) {
       return { ...state, pending: state.pending.slice(action.count) };
 
     default: {
-      // Normal edit: save the old itinerary in "past" so it can be undone.
       const next = itineraryReducer(state.present, action);
       if (next === state.present) return state;
       return {
