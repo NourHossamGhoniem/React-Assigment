@@ -29,7 +29,8 @@ function applyChange(change, force) {
   if (stored && !force && stored.lastModifiedAt > incoming.lastModifiedAt) {
     return { ...change, data: stored };
   }
-  const version = force && stored ? Math.max(stored.version, incoming.version) + 1 : incoming.version;
+  const version =
+    force && stored ? Math.max(stored.version, incoming.version) + 1 : incoming.version;
   const saved = { ...incoming, version };
   table.set(change.id, saved);
   return { ...change, data: saved };

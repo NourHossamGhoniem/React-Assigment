@@ -41,7 +41,8 @@ function placeActivity(present, id, toDayId, beforeId, time) {
     return sameIds(ids, day.activityIds) ? day : touch({ ...day, activityIds: ids }, time);
   });
 
-  const moved = activity.dayId === toDayId ? activity : touch({ ...activity, dayId: toDayId }, time);
+  const moved =
+    activity.dayId === toDayId ? activity : touch({ ...activity, dayId: toDayId }, time);
   return { ...present, days, activities: { ...present.activities, [id]: moved } };
 }
 
@@ -134,6 +135,28 @@ function applyServerResults(present, results) {
   return next;
 }
 
+// Rollback after HTTP 500: put back ONLY the items the failed request changed,
+// taken from the snapshot made before the change. Other (newer) edits are kept.
+function revertChanges(present, snapshot, changes) {
+  let { trip, days } = present;
+  const activities = { ...present.activities };
+  for (const change of changes) {
+    if (change.kind === 'trip') trip = snapshot.trip;
+    if (change.kind === 'activity') {
+      const old = snapshot.activities[change.id];
+      if (old) activities[change.id] = old;
+      else delete activities[change.id]; // it was newly added -> remove it
+    }
+    if (change.kind === 'day') {
+      const old = snapshot.days.find((d) => d.id === change.id);
+      days = old
+        ? days.map((d) => (d.id === change.id ? old : d))
+        : days.filter((d) => d.id !== change.id);
+    }
+  }
+  return { trip, days, activities };
+}
+
 export function tripReducer(state, action) {
   switch (action.type) {
     case 'HYDRATE':
@@ -167,9 +190,12 @@ export function tripReducer(state, action) {
       };
     }
 
-    // Optimistic update failed (HTTP 500): go back to the snapshot taken before it.
+    // Optimistic update failed (HTTP 500): undo exactly that change.
     case 'REVERT':
-      return { ...state, present: action.snapshot };
+      return {
+        ...state,
+        present: revertChanges(state.present, action.snapshot, action.changes),
+      };
 
     case 'APPLY_SERVER':
       return { ...state, present: applyServerResults(state.present, action.results) };

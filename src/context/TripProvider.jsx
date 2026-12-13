@@ -77,7 +77,7 @@ export function TripProvider({ children }) {
         } else if (error.status === 409) {
           setConflict({ conflicts: error.body.conflicts, changes });
         } else {
-          dispatch({ type: 'REVERT', snapshot });
+          dispatch({ type: 'REVERT', snapshot, changes });
           notify(`Server error (${error.status}): your last change was rolled back.`, 'error');
         }
       }
@@ -171,7 +171,10 @@ export function TripProvider({ children }) {
       try {
         const { results } = await pushChanges(toSend, true); // force = skip conflict check
         dispatch({ type: 'APPLY_SERVER', results });
-        notify(choice === 'mine' ? 'Your version was saved.' : 'Server version applied.', 'success');
+        notify(
+          choice === 'mine' ? 'Your version was saved.' : 'Server version applied.',
+          'success',
+        );
       } catch {
         dispatch({ type: 'ENQUEUE', changes: toSend });
         notify('Could not reach the server. Changes queued for later.', 'error');
